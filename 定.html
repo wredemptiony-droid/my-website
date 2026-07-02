@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>当生理课本只剩器官：我们的性教育还差什么？</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<style>
+:root {
+  --bg: #07090e;
+  --bg-card: rgba(19, 22, 36, 0.75);
+  --text: #e2e8f0;
+  --text-dim: #94a3b8;
+  --text-muted: #3d4a66;
+  --accent: #f43f5e;
+  --accent-glow: rgba(244, 63, 94, 0.3);
+  --gold: #fbbf24;
+  --blue: #38bdf8;
+  --border: rgba(255,255,255,0.03);
+  --radius: 8px;
+  --font: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 页面整体大包裹滚屏容器 */
+.page-scroller {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+/* 内部纵向大滚动卷轴 */
+.scroll-container {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.65s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform;
+}
+
+/* 第一页：封面页 */
+.cover-page {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 20px;
+  background: radial-gradient(circle at 50% 50%, #0d111f 0%, #040508 100%);
+  border-bottom: 1px solid var(--border);
+}
+.cover-page h1 { font-size: 42px; font-weight: 800; color: #fff; margin-bottom: 24px; line-height: 1.4; letter-spacing: 2px; }
+.cover-page p { font-size: 16px; color: var(--text-dim); line-height: 1.8; max-width: 750px; margin: 0 auto 40px; text-align: center; }
+.cover-page__hint { font-size: 12px; color: var(--accent); font-weight: bold; letter-spacing: 2px; animation: pulse 2s infinite; }
+
+/* 第二页：一栏式的案例讲述页 */
+.story-intro-page {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #05070b;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+/* 全幅低透明度叙事线稿衬底背景 */
+.story-sketch-background {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none; 
+  z-index: 1;
+}
+.sketch-svg {
+  width: 650px;
+  height: 650px;
+  opacity: 0.1; 
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 一栏叠放文字覆盖图层之上 */
+.story-content-layer {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 820px;
+  padding: 0 40px;
+  text-align: justify;
+}
+.story-text { font-size: 15.5px; color: #cbd5e1; line-height: 2.2; margin-bottom: 24px; text-indent: 2em; }
+.story-text strong { color: #fff; font-weight: 600; }
+
+@keyframes pulse {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* 第三页：横屏黄金分栏主体架构 */
+.main-feature-wrapper { 
+  display: flex; 
+  flex-direction: row;
+  width: 100vw; 
+  height: 100vh; 
+  position: relative;
+}
+
+/* 左侧：叙事通道 */
+.text-stream {
+  width: 38%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 120px 48px 250px 48px;
+  border-right: 1px solid var(--border);
+  background: rgba(7, 9, 14, 0.96);
+  backdrop-filter: blur(25px);
+}
+.text-stream::-webkit-scrollbar { width: 3px; }
+.text-stream::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* 右侧：多模态复合可视化舞台 */
+.visual-stage {
+  width: 62%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 50%, #0d111f 0%, #040508 100%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  overflow: hidden;
+}
+
+/* 核心看板面板 */
+.dashboard-panel {
+  position: absolute;
+  width: 94%;
+  max-width: 820px;
+  height: 440px;
+  display: grid;
+  grid-template-columns: 44% 53%; 
+  gap: 3%;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(20px) scale(0.98);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 5;
+}
+.dashboard-panel.active { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+.component-side { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.component-side__header { font-size: 11px; color: var(--text-muted); font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; }
+
+.card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; backdrop-filter: blur(10px); }
+.card__num { font-size: 38px; font-weight: 900; background: linear-gradient(135deg, #f43f5e, #be123c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
+.card__label { font-size: 12.5px; color: #fff; margin-top: 6px; font-weight: 600; }
+.card__desc { font-size: 11.5px; color: var(--text-dim); margin-top: 4px; line-height: 1.5; }
+
+.flow-node { background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); padding: 6px; border-radius: 4px; font-size: 11px; margin-top: 6px; }
+.flow-node strong { color: var(--accent); }
+
+.bar-chart { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.bar-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.bar-lbl { width: 75px; text-align: right; font-size: 11px; color: var(--text-dim); }
+.bar-track { flex: 1; height: 18px; background: rgba(0,0,0,0.3); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, #5070a0, #38bdf8); transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.dashboard-panel.active .bar-fill { width: var(--w); }
+.bar-val { width: 45px; font-size: 12px; color: var(--text); font-weight: bold; text-align: right; }
+
+.timeline { display: flex; flex-direction: column; gap: 10px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.tl-item { border-left: 2px solid var(--border); padding-left: 12px; position: relative; }
+.tl-item--hi { border-left-color: var(--accent); }
+.tl-item__yr { font-size: 11.5px; font-weight: bold; color: var(--gold); }
+.tl-item--hi .tl-item__yr { color: var(--accent); }
+.tl-item__txt { font-size: 11px; color: var(--text-dim); line-height: 1.4; margin-top: 2px; }
+
+.quote-box { background: linear-gradient(90deg, rgba(244, 63, 94, 0.06), transparent); border-left: 3px solid var(--accent); padding: 12px 16px; font-style: italic; font-size: 12.5px; line-height: 1.6; color: #cbd5e1; border-radius: 0 var(--radius) var(--radius) 0; }
+
+.canvas-side { width: 100%; height: 360px; position: relative; display: flex; flex-direction: column; justify-content: center; }
+.canvas-side svg { width: 100%; height: 320px; }
+.axis-labels { display: flex; justify-content: space-around; font-size: 10px; color: var(--text-muted); font-weight: bold; margin-top: 8px; opacity: 0; transition: opacity 0.3s; }
+.axis-labels.active { opacity: 1; }
+
+.panel-legend {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: bold;
+  color: var(--text-dim);
+  background: rgba(0,0,0,0.2);
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.legend-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+
+/* 叙事段落卡片 */
+.step {
+  min-height: 60vh;
+  margin-bottom: 22vh;
+  opacity: 0.15;
+  transition: opacity 0.35s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.step.active { opacity: 1; }
+.step__chapter { font-size: 11px; color: var(--accent); letter-spacing: 4px; font-weight: bold; margin-bottom: 12px; }
+.step__title { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 18px; line-height: 1.35; }
+.step__para { font-size: 14.5px; color: var(--text-dim); line-height: 1.95; margin-bottom: 14px; text-align: justify; }
+.step__para strong { color: #fff; font-weight: 600; }
+
+/* 通栏闭幕标语 */
+.outro-section {
+  width: 100vw;
+  height: 100vh;
+  background: #040508;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  position: relative;
+}
+.outro-title { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: 2px; margin-bottom: 30px; }
+.outro-quote { font-size: 16px; line-height: 2; color: var(--text-dim); max-width: 800px; margin: 0 auto 50px; text-align: justify; }
+.outro-banner {
+  background: linear-gradient(90deg, transparent, rgba(244, 63, 94, 0.06), transparent);
+  border-top: 1px solid rgba(244, 63, 94, 0.15);
+  border-bottom: 1px solid rgba(244, 63, 94, 0.15);
+  padding: 30px;
+  margin-top: 40px;
+  width: 70vw;
+}
+.outro-banner h2 { font-size: 22px; font-weight: 700; color: var(--accent); letter-spacing: 4px; }
+.outro-banner p { font-size: 14px; color: var(--text-muted); margin-top: 8px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<div class="page-scroller" id="mainScroller">
+  <div class="scroll-container" id="scrollContainer">
+    
+    <div class="cover-page">
+      <span style="font-size:12px; letter-spacing:6px; color:var(--text-muted); font-weight:bold; margin-bottom:20px;">QUANT_JOURNALISM 复合数据特稿</span>
+      <h1>当生理课本只剩器官：<br>我们的性教育还差什么？</h1>
+      <p>依托最高人民检察院全国全量起诉司法数据与多项学界权威抽样调查，在高度解耦的复合画布中透视当代青少年的亲密边界危机。</p>
+      <div class="cover-page__hint">▼ 向下滚动 开启深度量化叙事</div>
+    </div>
+
+    <div class="story-intro-page">
+      <div class="story-sketch-background">
+        <svg class="sketch-svg" viewBox="0 0 200 200" fill="none">
+          <ellipse cx="100" cy="142" rx="60" ry="18" fill="url(#floorGlow)" opacity="0.2" />
+          <path d="M100 20 L102 55 L98 90 L101 120 L99 150" stroke="var(--accent)" stroke-width="1.2" opacity="0.4" />
+          <path d="M98 60 L92 56 M101 105 L107 110 M99 35 L95 32" stroke="var(--accent)" stroke-width="1" opacity="0.3" />
+
+          <g transform="translate(20, 45)" stroke="#cbd5e1" stroke-width="1.3">
+            <path d="M38 28 C 37 13, 22 15, 20 30 C 20 34, 25 38, 28 38" />
+            <path d="M18 22 C 11 20, 6 27, 8 33 C 11 36, 18 31, 18 22" fill="#141b2d" stroke-width="0.9" />
+            <path d="M38 28 C 50 40, 52 68, 44 88 C 41 95, 30 100, 22 100" />
+            <path d="M22 100 C 10 100, 2 85, 6 70 C 9 55, 20 48, 30 48" />
+            <path d="M38 38 C 38 52, 28 68, 8 62" />
+            <path d="M34 42 C 34 56, 23 66, 12 63" stroke-width="0.9" opacity="0.6" />
+            <path d="M6 70 L 6 95 L 14 96" />
+          </g>
+
+          <g transform="translate(112, 45)" stroke="#cbd5e1" stroke-width="1.3">
+            <path d="M22 28 C 23 13, 38 15, 40 30 C 40 34, 35 38, 32 38" />
+            <path d="M23 16 L 19 22 M30 13 L 28 20 M37 16 L 36 21" stroke-width="0.9" />
+            <path d="M22 28 C 10 40, 8 68, 16 88 C 19 95, 30 100, 38 100" />
+            <path d="M38 100 C 50 100, 58 85, 54 70 C 51 55, 40 48, 30 48" />
+            <path d="M22 38 C 22 52, 32 68, 52 62" />
+            <path d="M26 42 C 26 56, 37 66, 48 63" stroke-width="0.9" opacity="0.6" />
+            <path d="M54 70 L 54 95 L 46 96" />
+          </g>
+          <defs>
+            <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f43f5e" />
+              <stop offset="100%" stop-color="#05070b" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <div class="story-content-layer">
+        <p style="font-size:11px; color:var(--accent); font-weight:bold; letter-spacing:4px; margin-bottom:24px; text-transform:uppercase; text-align:center;">沉默的代价</p>
+        <p class="story-text">
+          直到在一份网络黑产的兜售名单里看到自己 14 岁女儿的名字时，这位母亲才明白，女儿房间长达半年的深夜低语并不是在“和同学打游戏”。犯罪施害者假扮成同龄人在线上接近女孩，通过各种所谓的“闺蜜考验”、“秘密交换”，一步步将未成年人引入网络猥亵与勒索的陷阱中。
+        </p>
+        <p class="story-text">
+          当被问及为什么在长达半年的威胁里从未向父母求助 or 拒绝时，女孩的表现只有长久的沉默。她甚至以为这只是网络好友间的“游戏边界”——因为在她的学校里，性教育只停留在八年级生物课本上匆匆带过的“生殖器官”名词，<strong>没有人和她讲过什么是“隔空侵害”，更没有人和她探讨过什么是“亲密关系的防线”</strong>。
+        </p>
+        <p style="color: var(--text-muted); font-size: 12.5px; letter-spacing: 1px; margin-top: 40px; text-align: center; line-height: 1.6;">
+          —— 这是一个在全国司法公诉中并不罕见的行为链路。冰冷数据背后，隐藏着难以向阳而生的防御缺位。
+        </p>
+      </div>
+    </div>
+
+    <div class="main-feature-wrapper">
+      <div class="text-stream" id="textStream">
+        <div class="step" data-state="state1">
+          <div class="step__chapter">空间防线演变</div>
+          <div class="step__title">无接触式的线上“隔空猥亵”</div>
+          <p class="step__para">随着低龄群体全面触网，传统的线下物理侵害场景正在向数字网络空间蔓延。</p>
+          <p class="step__para">全量司法数据显示，2020年至2022年，全国起诉网络猥亵犯罪占性侵害未成年人犯罪总数的<strong>近六分之一（16.7%）</strong>。利用互联网实施“隔空猥亵”的犯罪形势极其复杂。</p>
+          <p class="step__para">在数字隐蔽防线下，不法分子利用网络社交的虚拟盲区对心智尚未成熟的未成年人跨空施压，传统的物理安全防线正在经历技术代差带来的结构性瓦解。</p>
+        </div>
+
+        <div class="step" data-state="state2">
+          <div class="step__chapter">同龄侵害高发</div>
+          <div class="step__title">起诉总数高位下的低龄暗涌</div>
+          <p class="step__para">根据最高检最新白皮书，2025年起诉性侵害未成年人人数迎来近五年首次下降，但总人数依然处于 <strong>42,873 人</strong> 的历史高位。</p>
+          <p class="step__para">更严峻的是，<strong>“未成年人侵害未成年人”案件占起诉总数的 29.5%</strong>。</p>
+          <p class="step__para">同龄群体内部的越界行为频繁高发，其根源往往指向家庭及校园早期的亲密防线认知断层。缺乏正确的两性交往常识，使得不少青少年在懵懂中转化为越界的施害者。 </p>
+        </div>
+
+        <div class="step" data-state="state3">
+          <div class="step__chapter">主阵地缺口</div>
+          <div class="step__title">初中生性知识及格率的真实断层</div>
+          <p class="step__para">面对庞大的边界防范知识需求，校园普及面临着结构性困境。北师大中国基础教育质量监测调查证实：<strong>初中生的性知识及格率仅有 59.02%</strong>，优良率低至 18.53%。</p>
+          <p class="step__para">应知应会的防护常识与现实的测试成绩之间形成了巨大的数据沟壑，暴露出青少年在面对侵害事件时，普遍缺乏自护自救的技术方法与预警能力。</p>
+        </div>
+
+        <div class="step" data-state="state3_2_elem">
+          <div class="step__chapter">学段真空透视</div>
+          <div class="step__title">小学学段的普遍完全空白现状</div>
+          <p class="step__para">对比试验证实科学干预的高效性：从学校接受性教育较多的学生，及格率能够平滑提振至 2.11倍。</p>
+          <p class="step__para">然而，现状却是大面积开展真空。<strong>小学阶段高达 95% 比例的学校基本处于教育的完全空白现状</strong>。本应建立最基础身体主权意识的黄金启蒙期，在一言难尽的沉默中沦为盲区。</p>
+        </div>
+
+        <div class="step" data-state="state3_2_mid">
+          <div class="step__chapter">学段真空透视</div>
+          <div class="step__title">初中学段的边缘学科寄生困境</div>
+          <p class="step__para">既然科学普及极为有效，为什么整体成绩依然处于及格线边缘？</p>
+          <p class="step__para">因为课程被迫寄生在生物和道德与法治等边缘学科中。数据表明，<strong>65.5% 的初中生反映学校在日常学习中“很少开展”任何形式的性健康教育</strong>。</p>
+        </div>
+
+        <div class="step" data-state="state3_2_high">
+          <div class="step__chapter">学段真空透视</div>
+          <div class="step__title">高中学段的持续开展流失</div>
+          <p class="step__para">到了高中学段，真空率依然居高不下。<strong>52.1% 的高中生表示学校很少或几乎没有推行过性健康教育普及</strong>。</p>
+          <p class="step__para">其中，22% 的初中生与 42.5% 的高中生在校期间甚至完全从未接受过任何关于大纲的教育。多学段的缺失直接导致了认知的全面脱节。</p>
+        </div>
+
+        <div class="step" data-state="state4">
+          <div class="step__chapter">家庭防御错位</div>
+          <div class="step__title">熟人社会盲区与防线的严重倒错</div>
+          <p class="step__para">家庭防线往往因“性羞耻”心理复刻而陷入沉默，仅有 26.8% 的青少年曾与家长沟通系统自护常识。</p>
+          <p class="step__para">“女童保护”大样本调查表明，在可明确关系的公开曝光案件中，简便易查的<strong>熟人作案占比高居 71.89%</strong>，侵害时间最长者甚至能在信任盲区中潜盘持续达 11 年之久。</p>
+          <p class="step__para">社会关系链的信任滤镜往往在家庭内部复刻出虚假的安全感，让熟人网络演变成高危案件的潜盘温床，家庭自护的防线面临严重错位。</p>
+        </div>
+
+        <div class="step" data-state="state4_2">
+          <div class="step__chapter">性别偏见偏误</div>
+          <div class="step__title">防女孩不防男孩的偏见黑洞</div>
+          <p class="step__para">家庭防御的另一大误区在于默认性教育是女孩特权，男童的性防范和自护近乎缺失。然而大样本数据表明，<strong>男童受害者占比已达 6.01%</strong>。</p>
+          <p class="step__para">受社会刻板印象压制，男童在遭受侵害时往往更加无法开口。由于男童防线常年处于完全脱空状态，导致男童受害者群体在遭遇侵犯后的心理自愈和求助链路更加艰难。</p>
+        </div>
+
+        <div class="step" data-state="state5">
+          <div class="step__chapter">顶层常识破局</div>
+          <div class="step__title">从24人依法核追到常识常态化回归</div>
+          <p class="step__para">在供给真空下，未成年人依靠网络野蛮自学比例极高（53.4%），直接导致网络纯衍生侵害占比高达 21.46%。</p>
+          <p class="step__para">最新白皮书透露，2025年我国已<strong>依法核准追诉低龄未成年人严重暴力犯罪 24 人</strong>。司法严惩是兜底的刚性约束，但常识的独立和制度回归才是源头预防的根本。</p>
+        </div>
+
+        <div style="padding-top:40px; font-size:11px; color:var(--text-muted); line-height:1.7;">
+          数据源：最高人民检察院《未成年人检察工作白皮书（2025）》 · 北京师范大学中国基础教育质量监测 · 深圳市中小学性健康教育研究组 · “女童保护”2025年报告
+        </div>
+      </div>
+
+      <div class="visual-stage" id="visualStage">
+        
+        <div class="dashboard-panel" id="panel-state1">
+          <div class="component-side">
+            <div class="component-side__header">▎ 威胁特征 · 新型线上性剥削</div>
+            <div class="card">
+              <div class="card__num">1/6</div>
+              <div class="card__label">线上“隔空猥亵”司法公诉占比</div>
+              <div class="card__desc">网络猥亵犯罪占性侵害未成年人犯罪总数近六分之一，已形成突出的低龄越界安全威胁。</div>
+            </div>
+            <div class="card">
+              <div class="quote-box" style="font-size:11.5px; border-left-color:var(--accent);">
+                <b>司法通报典型黑产链路：</b><br>
+                <div class="flow-node"><strong>LINK 01</strong> 假扮同龄网络结识</div>
+                <div class="flow-node"><strong>LINK 02</strong> 设计“闺蜜考验”骗照片</div>
+                <div class="flow-node"><strong>LINK 03</strong> 诱骗胁迫发送私密视频</div>
+              </div>
+            </div>
+          </div>
+          <div class="canvas-side">
+            <div class="panel-legend">
+              <div class="legend-item"><span class="legend-dot" style="background:var(--accent);"></span> 隔空猥亵案例</div>
+              <div class="legend-item"><span class="legend-dot" style="background:rgba(160, 190, 255, 0.65);"></span> 基准观测点</div>
+            </div>
+            <svg class="stage-svg" id="canvas-state1" viewBox="0 0 200 200"></svg>
+          </div>
+        </div>
+
+        <div class="dashboard-panel" id="panel-state2">
+          <div class="component-side">
+            <div class="component-side__header">▎ 宏观态势 · 2025年全量司法起诉</div>
+            <div class="card">
+              <div class="card__num">42,873</div>
+              <div class="card__label">性侵害未成年人起诉总数</div>
+              <div class="card__desc">数值迎来近五年首次下降趋势。全量依然处于历史绝对高位。</div>
+            </div>
+            <div class="card" style="border-color: rgba(244,63,94,0.25);">
+              <div class="card__num">29.5%</div>
+              <div class="card__label">“未成年人侵害未成年人”比重</div>
+              <div class="card__desc">低龄孩子内部越界犯罪频繁，多数施害者存在错误的性探索认知。</div>
+            </div>
+          </div>
+          <div class="canvas-side">
+            <div class="panel-legend">
+              <div class="legend-item"><span class="legend-dot" style="background:var(--accent);"></span> 同龄越界特征簇</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#ffffff; opacity:0.6;"></span> 其余起诉案件</div>
+            </div>
+            <svg class="stage-svg" id="canvas-state2" viewBox="0 0 200 200"></svg>
+          </div>
+        </div>
+
+        <div class="dashboard-panel" id="panel-state3">
+          <div class="component-side">
+            <div class="component-side__header">▎ 课堂能效 · 初中生全面性知识考核</div>
+            <div class="bar-chart">
+              <div style="font-size:11.5px; color:#fff; font-weight:600; margin-bottom:8px;">知识得分特征分布（北师大抽样）</div>
+              <div class="bar-row"><span class="bar-lbl">及格率(≥60)</span><div class="bar-track"><div class="bar-fill" style="--w:59.02%;"></div></div><span class="bar-val">59.02%</span></div>
+              <div class="bar-row"><span class="bar-lbl">优良率(≥80)</span><div class="bar-track"><div class="bar-fill" style="--w:18.53%; background:linear-gradient(90deg, #509070, #34d399);"></div></div><span class="bar-val">18.53%</span></div>
+            </div>
+            <div class="card" style="background: rgba(56,189,248,0.05); border-color: rgba(56,189,248,0.15);">
+              <div class="card__num" style="color:var(--blue);">× 2.11 倍</div>
+              <div class="card__label">在校系统授课对及格率的提振</div>
+              <div class="card__desc">对比证实从学校接受教育较多者，及格率呈数倍显著跨越。</div>
+            </div>
+          </div>
+          <div class="canvas-side">
+            <div class="panel-legend">
+              <div class="legend-item"><span class="legend-dot" style="background:#e2e8f0;"></span> 不及格群</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span> 及格群</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#fbbf24;"></span> 优良群</div>
+            </div>
+            <svg class="stage-svg" id="canvas-state3" viewBox="0 0 200 200"></svg>
+            <div class="axis-labels" id="labels-bar">
+              <span>[ 不及格群 ]</span>
+              <span>[ 及格/优良 ]</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-panel" id="panel-state3_2">
+          <div class="component-side">
+            <div class="component-side__header">▎ 广度流失 · 地方中小学多学段开展真空率</div>
+            <div style="background:rgba(0,0,0,0.3); padding:16px; border-radius:6px; border:1px solid rgba(255,255,255,0.03);">
+              <div id="interactive-label" style="font-size:13px; font-weight:bold; color:#fff;">小学学段反映学校“完全真空”比例</div>
+              <div id="interactive-val" style="font-size:32px; font-weight:900; color:var(--accent); margin-top:6px;">95.0%</div>
+            </div>
+            <div class="card">
+              <div class="card__desc" style="font-size:11px; margin-top:0; line-height:1.5;">💡 随着文本滚动，系统会自动为您投射各学段的真空空白比率。</div>
+            </div>
+          </div>
+          <div class="canvas-side">
+            <div class="panel-legend">
+              <div class="legend-item"><span class="legend-dot" id="legend-dynamic-dot" style="background:var(--accent);"></span> 开展真空比率</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#ffffff; opacity:0.6;"></span> 正常推行覆盖率</div>
+            </div>
+            <svg class="stage-svg" id="canvas-state3_2" viewBox="0 0 200 200"></svg>
+          </div>
+        </div>
+
+        <div class="dashboard-panel" id="panel-state4">
+          <div class="component-side">
+            <div class="component-side__header">▎ 放线缺位 · 身体保护内容沟通率及熟人圈作案比例</div>
+            <div class="quote-box">
+              “我们的家教好像什么都有，就是没有性教育。” —— “什么性教育？性教育是给那些需要性的人。”<br>
+              <span style="font-size:11px; color:var(--text-muted); float:right; margin-top:2px;">—— 林奕含《房思琪的初恋乐园》</span>
+            </div>
+            <div class="card" style="background:rgba(251,191,36,0.02); border-color:rgba(251,191,36,0.15);">
+              <div class="card__num">71.89%</div>
+              <div class="card__label">盲区一：可明确关系的熟人作案占比</div>
+              <div class="card__desc">防陌生人不防熟人。施害者往往利用长辈、老师的权力优势与低警惕心实施恐吓与控制。</div>
+            </div>
+          </div>
+          <div class="canvas-side">
+            <div class="panel-legend">
+              <div class="legend-item"><span class="legend-dot" style="background:var(--accent);"></span> 熟人侵害点(71.89%)</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#475569;"></span> 其他作案案例(28.11%)</div>
+            </div>
+            <svg class="stage-svg" id="canvas-state4" viewBox="0 0 200 200"></svg>
+          </div>
+        </div>
+
+        <div class="dashboard-panel" id="panel-state4_2">
+          <div class="component-side">
+            <div class="component-side__header">▎ 防御偏误 · 男童安全防护黑洞</div>
+            <div class="card">
+              <div class="card__num" style="color: #fff;">6.01%</div>
+              <div class="card__label">盲区二：防女孩不防男孩 · 曝光案中男童占比</div>
+              <div class="card__desc">社会偏见固执认为性教育是女童特权。</div>
+            </div>
+            <div class="card" style="background: rgba(244,63,94,0.02); border-color: rgba(244,63,94,0.15);">
+              <div class="card__desc" style="font-size:11px; line-height:1.4; margin-top:0;">💡 仅有 26.8% 的青少年能获得家庭边界沟通。</div>
+            </div>
+          </div>
+          <div class="canvas-side">
+            <div class="panel-legend">
+              <div class="legend-item"><span class="legend-dot" style="background:rgba(244, 63, 94, 0.75);"></span> 女童受害(93.99%)</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#ffffff;"></span> 男童盲区(6.01%)</div>
+            </div>
+            <svg class="stage-svg" id="canvas-state4_2" viewBox="0 0 200 200"></svg>
+            <div class="axis-labels" id="labels-gender" style="display:flex; justify-content:space-between; width:100%; padding:0 10px;">
+              <span>● 女童 (93.99%)</span>
+              <span>● 男童盲区 (6.01%)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-panel" id="panel-state5">
+          <div class="component-side">
+            <div class="component-side__header">▎ 镜鉴破局 · 顶层大纲沿革与法治兜底</div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-item__yr">瑞典 · 1955</div><div class="tl-item__txt">将“性与性别教育”全面列入义务正规教育</div></div>
+              <div class="tl-item"><div class="tl-item__yr">英国 · 2020</div><div class="tl-item__txt">5岁起强制全面开展RSE</div></div>
+              <div class="tl-item tl-item--hi"><div class="tl-item__yr">中国 · 2025</div><div class="tl-item__txt">最高检核准追诉低龄严重犯罪 24 人</div></div>
+            </div>
+            <div class="card" style="padding: 10px 14px; background:rgba(255,255,255,0.02);">
+              <div class="card__desc" style="font-size:11px; margin-top:0; line-height:1.4;">依靠网络野蛮自学率达 53.4%，导致网络纯衍生侵害占比高达 21.46%。法治负责兜底，常识独立教育才是根本。</div>
+            </div>
+          </div>
+          <div class="canvas-side">
+            <div class="panel-legend">
+              <div class="legend-item"><span class="legend-dot" style="background:#ffffff;"></span> 核准追诉严惩</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#e5e7eb; opacity:0.15;"></span> 网络衍生侵害背景</div>
+            </div>
+            <svg class="stage-svg" id="canvas-state5" viewBox="0 0 200 200"></svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <section class="outro-section">
+      <div class="outro-title">看见呼救 · 终止沉默</div>
+      <div class="outro-quote">
+        “在我国，儿童性教育已经越来越受到家庭、学校和社会的关注，社会已经普遍认同开展儿童性教育的必要性，但是在实际教育中，学校性教育依然面临重重挑战，普及之路任重道远。”
+        <p style="text-align: right; margin-top: 14px; color: var(--gold); font-size: 13px; font-weight: bold;">—— 北京师范大学 刘文利教授</p>
+      </div>
+      
+      <div class="outro-banner">
+        <h2>法治是兜底的硬约束，常识独立教育才是根本预防。</h2>
+        <p>愿每一面坚闭的围墙主动突围，愿每一座羞耻的堡垒打破失语。</p>
+      </div>
+      
+      <p style="color: var(--text-muted); font-size: 11px; margin-top: 60px; letter-spacing: 2px;">
+        © 2026 数据新闻特稿特制 · 愿常识与安全与生命同行
+      </p>
+    </section>
+
+  </div>
+</div>
+
+<script>
+const panels = document.querySelectorAll('.dashboard-panel');
+const totalDots = 400;
+const globalDotsArray = [];
+
+// 构建每个场景内隔离的独立点阵
+panels.forEach(panel => {
+  const svg = panel.querySelector('.stage-svg');
+  const dArray = [];
+  
+  for (let i = 0; i < totalDots; i++) {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    const rx = 20 + Math.random() * 160;
+    const ry = 30 + Math.random() * 140;
+    
+    c.setAttribute('cx', rx);
+    c.setAttribute('cy', ry);
+    c.setAttribute('r', '2.5');
+    c.setAttribute('fill', '#262d42');
+    c.setAttribute('opacity', '0.4');
+    svg.appendChild(c);
+    
+    dArray.push({
+      el: c,
+      baseX: rx, baseY: ry,
+      targetX: rx, targetY: ry,
+      seed: Math.random() * 50
+    });
+  }
+  globalDotsArray.push({ id: panel.id, dots: dArray });
+});
+
+/* ===== 核心形变拓扑引擎（精密漏洞修复版） ===== */
+function updateSceneVisuals(state) {
+  let activePanelId = state;
+  if (state.startsWith('state3_2_')) activePanelId = 'state3_2'; 
+  
+  panels.forEach(p => p.classList.remove('active'));
+  const currentPanel = document.getElementById(`panel-${activePanelId}`);
+  if (currentPanel) currentPanel.classList.add('active');
+
+  const axesBar = document.getElementById('labels-bar');
+  if (state === 'state3') axesBar.classList.add('active'); else axesBar.classList.remove('active');
+
+  const axesGender = document.getElementById('labels-gender');
+  if (state === 'state4_2') axesGender.classList.add('active'); else axesGender.classList.remove('active');
+
+  const cluster = globalDotsArray.find(item => item.id === `panel-${activePanelId}`);
+  if (!cluster) return;
+
+  if (state.startsWith('state3_2_')) {
+    const labelEl = document.getElementById('interactive-label');
+    const valEl = document.getElementById('interactive-val');
+    const dotEl = document.getElementById('legend-dynamic-dot');
+    
+    if (state === 'state3_2_elem') {
+      labelEl.textContent = '小学学段反映学校“完全真空”比例'; valEl.textContent = '95.0%'; valEl.style.color = '#f43f5e'; dotEl.style.background = '#f43f5e';
+    } else if (state === 'state3_2_mid') {
+      labelEl.textContent = '初中学段反映学校“很少开展”比例'; valEl.textContent = '65.5%'; valEl.style.color = '#fbbf24'; dotEl.style.background = '#fbbf24';
+    } else if (state === 'state3_2_high') {
+      labelEl.textContent = '高中学段反映学校“很少开展”比例'; valEl.textContent = '52.1%'; valEl.style.color = '#38bdf8'; dotEl.style.background = '#38bdf8';
+    }
+  }
+
+  cluster.dots.forEach((dot, i) => {
+    let tx = dot.baseX; let ty = dot.baseY;
+    let tColor = '#262d42'; let tOpacity = 0.4; let tR = '2.5';
+
+    switch(state) {
+      case 'state1': 
+        // 优化1：修正无序和有序混合分布造成的视觉语境分裂，采用统一的微抖动网格重塑
+        if (i < totalDots * 0.167) {
+          tx = 25 + (i % 8) * 11; ty = 60 + Math.floor(i / 8) * 11;
+          tColor = '#f43f5e'; tOpacity = 0.95;
+        } else {
+          // 其余点同样以整齐的网格分布在右半部分，保持可视化图表的对称严谨性
+          const rightIdx = i - Math.floor(totalDots * 0.167);
+          tx = 120 + (rightIdx % 8) * 10; ty = 40 + Math.floor(rightIdx / 8) * 10;
+          tColor = 'rgba(160, 190, 255, 0.45)'; tOpacity = 0.45;
+        }
+        break;
+
+      case 'state2': 
+        if (i < totalDots * 0.295) {
+          const rad = (i / (totalDots * 0.295)) * Math.PI * 2;
+          const radius = 18 + Math.random() * 22;
+          tx = 100 + Math.cos(rad) * radius; ty = 100 + Math.sin(rad) * radius;
+          tColor = '#f43f5e'; tOpacity = 0.95;
+        } else {
+          tx = 15 + Math.random() * 170; ty = 15 + Math.random() * 170;
+          tColor = '#ffffff'; tOpacity = 0.15;
+        }
+        break;
+
+      case 'state3': 
+        // 优化2：修复因为堆叠行数太窄导致的数据越界溢出 Bug，扩充每行点阵承载量至14个，压缩高度
+        const failCount = 164; // 约 41% 对应不及格
+        const passCount = 162; 
+        
+        if (i < failCount) {
+          // 左列：不及格群 (横向拓展，减少垂直跨度)
+          tx = 20 + (i % 12) * 6.5; 
+          ty = 160 - Math.floor(i / 12) * 6.5;
+          tColor = '#e2e8f0'; tOpacity = 0.85; tR = '2.3';
+        } else {
+          // 右列：及格群与优秀群无缝重组堆叠
+          const rightIdx = i - failCount;
+          tx = 115 + (rightIdx % 12) * 6.5; 
+          ty = 160 - Math.floor(rightIdx / 12) * 6.5;
+          
+          if (rightIdx < passCount) {
+            tColor = '#38bdf8'; tOpacity = 0.95; tR = '2.3'; 
+          } else {
+            tColor = '#fbbf24'; tOpacity = 1; tR = '2.6'; // 优良群成功置顶显现，不再溢出
+          }
+        }
+        break;
+
+      case 'state3_2_elem':
+      case 'state3_2_mid':
+      case 'state3_2_high':
+        // 优化3：对三大真空期矩阵添加间距扰动，提高大色块的“颗粒度”质感，避免地毯硬块
+        const gridCol = i % 20;
+        const gridRow = Math.floor(i / 20);
+        tx = 25 + gridCol * 8 + (gridRow % 2 ? 2 : 0); // 奇偶行交错排列，增加视觉疏密高级感
+        ty = 45 + gridRow * 7.5;
+        
+        let threshold = 0;
+        let activeColor = '#ffffff';
+        if (state === 'state3_2_elem') { threshold = totalDots * 0.95; activeColor = '#f43f5e'; }
+        else if (state === 'state3_2_mid') { threshold = totalDots * 0.655; activeColor = '#fbbf24'; }
+        else if (state === 'state3_2_high') { threshold = totalDots * 0.521; activeColor = '#38bdf8'; }
+
+        if (i < threshold) { 
+          tColor = activeColor; tOpacity = 0.9; 
+        } else { 
+          tColor = '#ffffff'; tOpacity = 0.15; 
+        }
+        break;
+
+      case 'state4': 
+        // 优化4：同样对熟人网络作案采用散点错位拓扑，缓解视觉刺眼感
+        const s4Col = i % 22; 
+        const s4Row = Math.floor(i / 22);
+        tx = 32 + s4Col * 6.5 + (s4Row % 2 * 2.5); 
+        ty = 50 + s4Row * 7;
+        
+        if (i < Math.floor(totalDots * 0.7189)) {
+          tColor = '#f43f5e'; tOpacity = 0.95;
+        } else {
+          tColor = '#475569'; tOpacity = 0.6;
+        }
+        break;
+
+      case 'state4_2': 
+        const maleCount = Math.floor(totalDots * 0.0601);
+        const centerCircleX = 100;
+        const centerCircleY = 100;
+        const ringRadius = 45; 
+
+        if (i < maleCount) {
+          const angle = (i / maleCount) * (Math.PI * 2 * 0.0601);
+          tx = centerCircleX + Math.cos(angle) * (ringRadius + (Math.random() * 6 - 3));
+          ty = centerCircleY + Math.sin(angle) * (ringRadius + (Math.random() * 6 - 3));
+          tColor = '#ffffff'; tOpacity = 1; tR = '3.5';
+        } else {
+          const femaleIdx = i - maleCount;
+          const totalFemaleCount = totalDots - maleCount;
+          const angle = (Math.PI * 2 * 0.0601) + (femaleIdx / totalFemaleCount) * (Math.PI * 2 * 0.9399);
+          tx = centerCircleX + Math.cos(angle) * (ringRadius + (Math.random() * 6 - 3));
+          ty = centerCircleY + Math.sin(angle) * (ringRadius + (Math.random() * 6 - 3));
+          tColor = 'rgba(244, 63, 94, 0.75)'; tOpacity = 0.85;
+        }
+        break;
+
+      case 'state5': 
+        // 优化5：修复非暴力追诉点过于暗淡和出界的缺陷。提升背景亮度（换为e5e7eb，增加对比度），同时收拢其坐标范围
+        if (i < 24) {
+          // 24位依法起诉点：聚拢在画布核心视觉区
+          tx = 72 + (i % 6) * 11; ty = 50 + Math.floor(i / 6) * 11;
+          tColor = '#ffffff'; tOpacity = 1; tR = '3.5';
+        } else {
+          // 背景衍生侵害点：收拢到底部的特定安全网格网中 (上限控制到 ty=180 左右，绝不出界)
+          const bgIdx = i - 24;
+          tx = 25 + (bgIdx % 20) * 7.8; 
+          ty = 110 + Math.floor(bgIdx / 20) * 7.5;
+          
+          // 区分网络衍生案例与其他普通案例背景
+          tColor = bgIdx < totalDots * 0.2146 ? '#be123c' : '#334155'; 
+          tOpacity = 0.45;
+        }
+        break;
+    }
+
+    dot.targetX = tx; dot.targetY = ty;
+
+    gsap.to(dot.el, {
+      cx: tx, cy: ty, r: tR, fill: tColor, opacity: tOpacity,
+      duration: 1.1, ease: "power4.out", overwrite: "auto", delay: i * 0.0005
+    });
+  });
+}
+
+/* ===== 独立微扰动物理时钟循环 ===== */
+let clock = 0;
+function loopVisualEngine() {
+  clock += 0.025;
+  globalDotsArray.forEach(cluster => {
+    cluster.dots.forEach(dot => {
+      if (dot.targetX) {
+        const noiseX = Math.sin(clock + dot.seed) * 0.6;
+        const noiseY = Math.cos(clock + dot.seed) * 0.6;
+        dot.el.setAttribute('cx', dot.targetX + noiseX);
+        dot.el.setAttribute('cy', dot.targetY + noiseY);
+      }
+    });
+  });
+  requestAnimationFrame(loopVisualEngine);
+}
+requestAnimationFrame(loopVisualEngine);
+
+/* ===== 滚动流锁定与【隔空穿透重定向】4页联动核心控制机制 ===== */
+let currentPageIndex = 0; 
+const scrollContainer = document.getElementById('scrollContainer');
+const textStream = document.getElementById('textStream');
+const mainScroller = document.getElementById('mainScroller');
+const steps = document.querySelectorAll('.step');
+let isTransitioning = false;
+
+mainScroller.addEventListener('wheel', (e) => {
+  if (isTransitioning) {
+    e.preventDefault();
+    return;
+  }
+
+  if (currentPageIndex === 0 && e.deltaY > 0) {
+    e.preventDefault();
+    switchToPage(1);
+    return;
+  }
+
+  if (currentPageIndex === 1) {
+    e.preventDefault();
+    if (e.deltaY > 0) {
+      switchToPage(2); 
+    } else if (e.deltaY < 0) {
+      switchToPage(0); 
+    }
+    return;
+  }
+
+  if (currentPageIndex === 2) {
+    const isAtTop = textStream.scrollTop <= 0;
+    const isAtBottom = textStream.scrollTop + textStream.clientHeight >= textStream.scrollHeight - 5;
+
+    if (isAtTop && e.deltaY < 0) {
+      e.preventDefault();
+      switchToPage(1);
+      return;
+    }
+
+    if (isAtBottom && e.deltaY > 0) {
+      e.preventDefault();
+      switchToPage(3);
+      return;
+    }
+
+    e.preventDefault();
+    textStream.scrollTop += e.deltaY;
+  }
+
+  if (currentPageIndex === 3 && e.deltaY < 0) {
+    e.preventDefault();
+    switchToPage(2);
+    return;
+  }
+}, { passive: false });
+
+function switchToPage(index) {
+  isTransitioning = true;
+  currentPageIndex = index;
+  scrollContainer.style.transform = `translateY(-${index * 100}vh)`;
+  
+  setTimeout(() => {
+    isTransitioning = false;
+  }, 700); 
+}
+
+// 监听文本流滚动激活图表
+textStream.addEventListener('scroll', () => {
+  let matchedState = "";
+  const crossline = window.innerHeight * 0.45;
+  
+  steps.forEach(step => {
+    const box = step.getBoundingClientRect();
+    if (box.top < crossline && box.bottom > crossline) {
+      matchedState = step.getAttribute('data-state');
+      steps.forEach(s => s.classList.remove('active'));
+      step.classList.add('active');
+    }
+  });
+  
+  if (matchedState) {
+    updateSceneVisuals(matchedState);
+  }
+});
+
+// 首幕自激活初始化
+steps[0].classList.add('active');
+updateSceneVisuals('state1');
+</script>
+</body>
+</html>
